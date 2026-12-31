@@ -15,6 +15,27 @@ Seventeen buildable projects, ordered by difficulty. Each one maps to a stage in
 
 ---
 
+## Evidence tiers: what you may claim
+
+A green test suite is not a performance result, and a microbenchmark is not a system. Use these tiers (adapted from the 2026 open-infra-ai portfolio standard) to state honestly what a project has proven. **No level-skipping.**
+
+| Tier | Minimum evidence | You may claim | You may not claim |
+|---|---|---|---|
+| **E0 · Idea** | roadmap, issue, design draft | planned approach | implemented |
+| **E1 · Code exists** | locatable symbol; builds | wrote an implementation | correct, usable, faster |
+| **E2 · CPU/static validation** | build + lint + CPU reference + schema tests | interface and offline logic tested | GPU correctness |
+| **E3 · GPU correctness** | pinned commit/GPU; non-skipped differential tests | numerically correct within the recorded matrix | faster, production-ready |
+| **E4 · Reproducible performance** | E3 + raw samples + metadata + repetitions | observed under the recorded environment and workload | general across GPUs/models |
+| **E5 · System evidence** | E4 + real requests, failures, resource lifecycle, external baseline | capacity/latency bounds for a stated scenario | general production SLO |
+
+**Claim template** for a résumé or README:
+
+> Implemented *<mechanism>*, validated by *<reference / failure matrix / GPU gate>*; on *<GPU, model, shape, commit>* vs *<baseline>*, observed *<metric ± spread>*, bounded by *<limits>*.
+
+**Stop rule:** don't start another similar project to dodge the last 10%. One GPU-verified result with a fair baseline beats seven E1/E2 repos.
+
+---
+
 ## Stage 0-1 · Foundations and one GPU
 
 ### P1 · GPU Report Card
@@ -435,7 +456,7 @@ Copy this for every project:
 What am I trying to learn or prove? (one sentence, falsifiable)
 
 ## Setup
-Hardware / versions / model / dataset / configs (pinned).
+Hardware / versions / model / dataset / configs (pinned). Evidence tier (E0-E5) and what it does not prove.
 
 ## Method
 What I measured, how, with what warmup and repetitions.

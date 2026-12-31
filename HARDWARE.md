@@ -106,7 +106,7 @@ Every performance problem is a data-movement problem. These are approximate 2026
 > | NVLink 4 (900 GB/s) ÷ IB NDR (50 GB/s) | 18x |
 > | NVLink 4 ÷ IB XDR (100 GB/s) | 9x |
 > | NVLink 5 (1800 GB/s) ÷ IB XDR | 18x |
-> | NVLink 6 (3600 GB/s) ÷ IB XDR | **36x** |
+> | NVLink 6 (3,000 GB/s shipping; 3,600 announced) ÷ IB XDR | **30x** (36x on the announced spec) |
 >
 > This is the actual argument for rack-scale domains: as the ratio grows, the node boundary becomes more punishing, so vendors widen the "node" (NVLink domains of 72, then 144+ GPUs). Memorize the *mechanism*, not the constant.
 
@@ -121,15 +121,16 @@ Every performance problem is a data-movement problem. These are approximate 2026
 | NVIDIA B200 | 192 GB (186 usable) HBM3e | ~8 TB/s | ~2.25 PF bf16 / ~9 PF FP4 | FP4/FP8 focus; the format matters more than the number |
 | NVIDIA GB200 NVL72 | 72 GPUs, 13.4 TB usable HBM | ~8 TB/s/GPU | ~2.5 PF bf16/GPU | Rack-scale NVLink domain; the rack *is* the node |
 | NVIDIA B300 / GB300 | 288 GB (270-279 usable) HBM3e | ~8 TB/s | ~1.1x B200 | Blackwell Ultra. **Spec capacity ≠ usable capacity** |
-| NVIDIA Rubin / VR NVL72 | 288 GB HBM4 | ~22 TB/s | ~50 PF NVFP4 | NVLink 6 at 3.6 TB/s; ~2 kW/chip; **first 100% liquid-cooled arch** |
+| NVIDIA Rubin / VR NVL72 | 288 GB HBM4 (20.7 TB/rack) | 19.2 TB/s | 35 PF NVFP4 train / 50 PF inference | **Shipping spec (Oct 2026), trimmed from launch**: HBM4 22→19.2 TB/s and NVLink 6 3.6→3.0 TB/s/GPU (216 TB/s/rack); ~2 kW/chip; first 100% liquid-cooled arch; GA OCI Oct 2026, AWS Dec 2026 |
 | NVIDIA L40S | 48 GB GDDR6 | 0.86 TB/s | ~360 TF fp16 | Cheap inference/fine-tuning; **no NVLink**, so no TP |
 | NVIDIA RTX PRO 6000 | 96 GB GDDR7 | ~1.8 TB/s | — | Workstation/edge inference with big memory |
 | AMD MI300X / MI325X | 192 / 256 GB HBM3 | 5.3 / 6.0 TB/s | ~2.6 PF fp16 | Best $/GB memory for inference-heavy work |
 | AMD MI350X / MI355X | 288 GB HBM3e | 8 TB/s | — | CDNA 4; the credible non-NVIDIA large-memory option |
-| AMD MI400-series | 432 GB HBM4 | ~23 TB/s | ~40 PF MXFP4 | UALoE 72-GPU scale-up domain; open-standard answer to NVL72 |
+| AMD MI455X (MI400-series) | 432 GB HBM4 (31 TB/Helios rack) | 23.3 TB/s | ~40 PF MXFP4 / 20 PF MXFP8 | Announced 2026 (lineup expanded Nov 2026); 72-GPU Helios rack over UALink (UALoE), up to 2.5 kW/GPU; open-standard answer to NVL72 |
 | Google TPU v5e / v5p | 16 / 95 GB | 1.6 / 2.76 TB/s | ~200 / ~460 TF bf16 | Cost-efficient at scale if you're XLA-native |
 | Google TPU v6e (Trillium) | 32 GB | — | ~900 TF | Previous-gen TPU |
-| Google TPU v7 (Ironwood) | 192 GB HBM3e | — | ~4.6 PF FP8 | 9,216-chip superpod; designed for inference-era scale |
+| Google TPU v7 (Ironwood / TPU7x) | 192 GB HBM3e | ~7.4 TB/s | ~2.3 PF bf16 / ~4.6 PF FP8 | 9,216-chip superpod; GA Mar 2026; designed for inference-era scale |
+| Google TPU 8t / 8i (announced) | 216 / 288 GB | 6.5 / 8.6 TB/s | 12.6 / 10.1 PF FP4 | Announced Apr 2026; 8tx and 8i Max joined Nov 2026; all four still "coming soon" as of Dec 2026 |
 | AWS Trainium2 | ~96 GB | — | FP8-focused | Cheapest $/token for some workloads; op coverage is the catch |
 | AWS Trainium3 | 144 GB HBM3e | 4.9 TB/s | ~2.5 PF FP8 | AWS has converged on Trainium; **no Inferentia 3** |
 | Huawei Ascend 950PR/DT | 128 / 144 GB | up to 4 TB/s | — | Relevant in China; self-developed HBM; `vllm-ascend`/CANN |
@@ -137,11 +138,19 @@ Every performance problem is a data-movement problem. These are approximate 2026
 
 **How to pick:** training at scale → high HBM bandwidth *and* fast interconnect. Serving with long context → HBM capacity and bandwidth (H200, MI300X/MI350X). Cheap high-volume serving → the best $/token *after* accounting for ops cost (L40S, Trainium).
 
-**Three traps in every spec table, including this one:**
+**Late-2026 availability snapshot** *(volatile — check before you plan a cluster)*:
+
+- **NVIDIA Vera Rubin NVL72** is generally available on OCI (Oct 2026) and AWS EC2 P7 (Dec 2026); NVIDIA reported >1,000 racks/month at GTC DC (Dec 2026).
+- **AMD MI400 series + Helios**: Helios (72-GPU rack, up to 31 TB HBM4) launched Jul 2026, and AMD expanded the lineup with MI455X/MI450X on Nov 12, 2026; OEM racks are shipping.
+- **Google TPU7x (Ironwood)** has been GA since Mar 31, 2026. **TPU 8t/8i** (announced Apr 2026) and **8tx/8i Max** (Nov 2026) were still marked "coming soon" in Dec 2026.
+- **Shipping specs can move after launch.** NVIDIA's published Rubin bandwidth dropped between the Jan 2026 announcement and the Oct 2026 shipping spec (see the table row). Re-read the datasheet when the hardware actually ships.
+
+**Four traps in every spec table, including this one:**
 
 1. **Format before FLOPs.** "2.2 PFLOPS" is meaningless without bf16/fp8/fp4 and dense/sparse. Prefer dense numbers; vendors quote sparse when it sounds better. FP4 is often ~4x the FP16 number on Blackwell-class parts — that is a format change, not a free speedup.
 2. **Spec capacity ≠ usable capacity.** A B200 is "192 GB" but ~186 GB is addressable; a B300 is "288 GB" but an HGX B300 exposes ~270 GB and a GB300 NVL72 ~279 GB. Datasheets and capacity planning use different numbers — know which you need.
 3. **"Supports" ≠ "accelerates."** A chip can *run* MXFP4 at MXFP8 speed. Ask what the silicon natively accelerates.
+4. **Announcement spec ≠ shipping spec.** Launch-day bandwidth is preliminary. Rubin's per-GPU HBM4 bandwidth fell from 22 to 19.2 TB/s and NVLink 6 from 3.6 to 3.0 TB/s before first shipments — a ~13-17% haircut that changes capacity math. Quote the shipping datasheet, not the keynote.
 
 ---
 
