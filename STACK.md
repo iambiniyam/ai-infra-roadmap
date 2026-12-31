@@ -36,6 +36,7 @@ Over 200 open-source projects, organized by the [9 layers](README.md#the-map). S
 | [triton-lang/triton](https://github.com/triton-lang/triton) | 20,844 | MIT | Python-like DSL for GPU kernels. The single highest-ROI kernel skill today. |
 | [Dao-AILab/flash-attention](https://github.com/Dao-AILab/flash-attention) | 25,494 | BSD-3-Clause | Fast exact attention. Know why it exists (SRAM tiling) even if you never edit it. |
 | [flashinfer-ai/flashinfer](https://github.com/flashinfer-ai/flashinfer) | 7,201 | Apache-2.0 | Kernel library for LLM serving: attention, MoE (incl. expert-parallel), sampling. Ships inside vLLM, SGLang, and TensorRT-LLM; read it for production kernel trade-offs. |
+| [deepseek-ai/FlashMLA](https://github.com/deepseek-ai/FlashMLA) | 13,397 | MIT | Fast MLA (multi-head latent attention) decode kernels for DeepSeek-family models. Read it to see how a new attention shape gets a production kernel. |
 | [tile-ai/tilelang](https://github.com/tile-ai/tilelang) | 9,202 | NOASSERTION | Tile-based DSL for high-performance kernels across GPU/CPU/accelerators. Rising fast. |
 | [deepseek-ai/DeepGEMM](https://github.com/deepseek-ai/DeepGEMM) | 9,305 | MIT | Clean FP8 GEMM library from DeepSeek. Study it for FP8 numerics. |
 | [NVIDIA/cutlass](https://github.com/NVIDIA/cutlass) | 10,885 | NOASSERTION | CUDA Templates + Python DSLs for GEMM. The reference for serious kernel authors. |
@@ -50,7 +51,7 @@ Over 200 open-source projects, organized by the [9 layers](README.md#the-map). S
 | [apache/tvm](https://github.com/apache/tvm) | 14,002 | Apache-2.0 | ML compiler framework: graph + operator optimizations. Older but influential. |
 | [modular/modular](https://github.com/modular/modular) | 30,341 | NOASSERTION | MAX + Mojo. Interesting portability play; watch, don't bet the farm yet. |
 | [onnx/onnx](https://github.com/onnx/onnx) | 21,895 | Apache-2.0 | Interchange format. Needed the moment you leave Python. |
-| [microsoft/onnxruntime](https://github.com/microsoft/onnxruntime) | 373 | MIT | Cross-platform inference runtime. Strong for CPU/edge and non-NVIDIA. Note: its GitHub star count reset in Dec 2026 after a brief repo visibility change (historical count ~22k), so the star count understates its age and usage. |
+| [microsoft/onnxruntime](https://github.com/microsoft/onnxruntime) | 374 | MIT | Cross-platform inference runtime. Strong for CPU/edge and non-NVIDIA. Note: its GitHub star count reset in Dec 2026 after a brief repo visibility change (historical count ~22k), so the star count understates its age and usage. |
 | [openvinotoolkit/openvino](https://github.com/openvinotoolkit/openvino) | 13,969 | Apache-2.0 | Intel CPU/GPU/NPU optimization and deployment toolkit. |
 | [ml-explore/mlx](https://github.com/ml-explore/mlx) | 29,686 | MIT | Apple-silicon array framework. The right tool for Mac inference/training. |
 | [pytorch/executorch](https://github.com/pytorch/executorch) | 5,277 | NOASSERTION | PyTorch on mobile/embedded/edge. |
@@ -64,7 +65,7 @@ Over 200 open-source projects, organized by the [9 layers](README.md#the-map). S
 
 | Project | Stars | License | Notes |
 |---|---:|---|---|
-| [huggingface/transformers](https://github.com/huggingface/transformers) | 170,537 | Apache-2.0 | The model-definition layer everything integrates with. |
+| [huggingface/transformers](https://github.com/huggingface/transformers) | 170,538 | Apache-2.0 | The model-definition layer everything integrates with. |
 | [huggingface/datasets](https://github.com/huggingface/datasets) | 22,296 | Apache-2.0 | Dataset loading/streaming. The default data interface. |
 | [huggingface/tokenizers](https://github.com/huggingface/tokenizers) | 11,462 | Apache-2.0 | Fast tokenization. Understand BPE once, then never think about it. |
 | [huggingface/accelerate](https://github.com/huggingface/accelerate) | 9,998 | Apache-2.0 | Launch training on any device/parallelism with minimal code change. |
@@ -78,7 +79,7 @@ Over 200 open-source projects, organized by the [9 layers](README.md#the-map). S
 | [jax-ml/jax](https://github.com/jax-ml/jax) | 36,860 | Apache-2.0 | Composable transforms, `shard_map`, SPMD. The TPU/Google path. |
 | [google/flax](https://github.com/google/flax) | 7,395 | Apache-2.0 | Neural-net library for JAX. |
 | [keras-team/keras](https://github.com/keras-team/keras) | 64,500 | Apache-2.0 | Multi-backend (JAX/TF/PyTorch). Good for pedagogy and small scale. |
-| [unslothai/unsloth](https://github.com/unslothai/unsloth) | 86,027 | Apache-2.0 | Fastest path to a working LoRA/QLoRA fine-tune; big memory savings. |
+| [unslothai/unsloth](https://github.com/unslothai/unsloth) | 86,028 | Apache-2.0 | Fastest path to a working LoRA/QLoRA fine-tune; big memory savings. |
 | [hiyouga/LlamaFactory](https://github.com/hiyouga/LlamaFactory) | 76,756 | Apache-2.0 | Unified fine-tuning for 100+ LLMs/VLMs, config-driven. Great for teams. |
 | [axolotl-ai-cloud/axolotl](https://github.com/axolotl-ai-cloud/axolotl) | 12,837 | Apache-2.0 | YAML-configured fine-tuning; popular for reproducible SFT/DPO recipes. |
 | [meta-pytorch/torchtune](https://github.com/meta-pytorch/torchtune) | 5,846 | BSD-3-Clause | PyTorch-native post-training library. Clean, hackable. |
@@ -128,11 +129,11 @@ Over 200 open-source projects, organized by the [9 layers](README.md#the-map). S
 
 | Project | Stars | License | Notes |
 |---|---:|---|---|
-| [vllm-project/vllm](https://github.com/vllm-project/vllm) | 99,917 | Apache-2.0 | The default LLM server. PagedAttention, continuous batching, wide model/hardware support. |
+| [vllm-project/vllm](https://github.com/vllm-project/vllm) | 99,918 | Apache-2.0 | The default LLM server. PagedAttention, continuous batching, wide model/hardware support. |
 | [sgl-project/sglang](https://github.com/sgl-project/sglang) | 40,340 | Apache-2.0 | RadixAttention prefix caching + structured output. Often wins on shared-prefix workloads. Reached v1.0 in Dec 2026: unified `sgl-router` + Rust frontend, stricter config validation and upgrade rules. |
 | [NVIDIA/TensorRT-LLM](https://github.com/NVIDIA/TensorRT-LLM) | 15,426 | NOASSERTION | Highest NVIDIA throughput after engineering effort. Build step is real. |
 | [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) | 141,347 | MIT | Runs everywhere; GGUF quantization; the "does it fit" baseline. v1.0 (Nov 2026) cleaned up the public API and added OCP FP8 KV caches + host-memory MoE expert cache. |
-| [ollama/ollama](https://github.com/ollama/ollama) | 191,986 | MIT | One-command local models. Great for dev, not for serving at scale. |
+| [ollama/ollama](https://github.com/ollama/ollama) | 191,988 | MIT | One-command local models. Great for dev, not for serving at scale. |
 | [huggingface/text-generation-inference](https://github.com/huggingface/text-generation-inference) | 10,858 | Apache-2.0 | **Archived in 2026.** Historically influential, but use vLLM or SGLang for new deployments. |
 | [InternLM/lmdeploy](https://github.com/InternLM/lmdeploy) | 8,190 | Apache-2.0 | Efficient serving with strong Chinese-model and edge coverage. |
 | [microsoft/BitNet](https://github.com/microsoft/BitNet) | 43,204 | MIT | 1-bit/1.58-bit inference. Watch the accuracy trade carefully. |
@@ -155,7 +156,7 @@ Over 200 open-source projects, organized by the [9 layers](README.md#the-map). S
 | [vllm-project/aibrix](https://github.com/vllm-project/aibrix) | 5,288 | Apache-2.0 | Pluggable inference infra components (autoscaler, cache, router). |
 | [kserve/kserve](https://github.com/kserve/kserve) | 6,360 | Apache-2.0 | Standardized multi-framework serving on Kubernetes, incl. LLM inference. |
 | [gpustack/gpustack](https://github.com/gpustack/gpustack) | 6,312 | Apache-2.0 | GPU cluster manager for serving vLLM/SGLang + on-demand GPU dev boxes. |
-| [vllm-project/semantic-router](https://github.com/vllm-project/semantic-router) | 7,056 | Apache-2.0 | Route requests to models by intent or complexity; send easy queries to cheap models. |
+| [vllm-project/semantic-router](https://github.com/vllm-project/semantic-router) | 7,057 | Apache-2.0 | Route requests to models by intent or complexity; send easy queries to cheap models. |
 | [vllm-project/vllm-ascend](https://github.com/vllm-project/vllm-ascend) | 3,612 | Apache-2.0 | vLLM on Huawei Ascend NPUs. |
 
 ---
@@ -190,10 +191,12 @@ Over 200 open-source projects, organized by the [9 layers](README.md#the-map). S
 | [argilla-io/argilla](https://github.com/argilla-io/argilla) | 5,253 | Apache-2.0 | Human-in-the-loop data curation for LLMs. |
 | [Unstructured-IO/unstructured](https://github.com/Unstructured-IO/unstructured) | 16,060 | Apache-2.0 | Document ETL into structured data. |
 | [docling-project/docling](https://github.com/docling-project/docling) | 72,610 | MIT | Best-in-class document → structured markdown for RAG. |
-| [PaddlePaddle/PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) | 95,212 | Apache-2.0 | OCR for PDFs/images in 100+ languages. |
+| [PaddlePaddle/PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) | 95,213 | Apache-2.0 | OCR for PDFs/images in 100+ languages. |
 | [opendataloader-project/opendataloader-pdf](https://github.com/opendataloader-project/opendataloader-pdf) | 30,819 | Apache-2.0 | PDF → AI-ready data with layout awareness. |
+| [huggingface/datatrove](https://github.com/huggingface/datatrove) | 3,493 | Apache-2.0 | Large-scale text data pipeline blocks: extraction, filtering, MinHash dedup, tokenization. The practical base for P18. |
+| [NVIDIA-NeMo/Curator](https://github.com/NVIDIA-NeMo/Curator) | 1,979 | Apache-2.0 | GPU-accelerated corpus curation: dedup, filtering, classification, synthetic data. |
 
-**Also worth knowing:** [MosaicML Streaming](https://github.com/mosaicml/streaming) and [WebDataset](https://github.com/webdataset/webdataset) (sharded training formats), [Daft](https://github.com/Eventual-Inc/Daft) and [Ray Data](https://github.com/ray-project/ray) (distributed multimodal preprocessing), [LitData](https://github.com/Lightning-AI/litdata), [Petastorm](https://github.com/uber/petastorm).
+**Also worth knowing:** [MosaicML Streaming](https://github.com/mosaicml/streaming) and [WebDataset](https://github.com/webdataset/webdataset) (sharded training formats), [Daft](https://github.com/Eventual-Inc/Daft) and [Ray Data](https://github.com/ray-project/ray) (distributed multimodal preprocessing), [LitData](https://github.com/Lightning-AI/litdata), [Petastorm](https://github.com/uber/petastorm), [text-dedup](https://github.com/ChenghaoMou/text-dedup) (focused MinHash/LSH dedup).
 
 ---
 
@@ -253,7 +256,7 @@ Over 200 open-source projects, organized by the [9 layers](README.md#the-map). S
 | [neuml/txtai](https://github.com/neuml/txtai) | 13,923 | Apache-2.0 | All-in-one embeddings database + pipelines. |
 | [run-llama/llama_index](https://github.com/run-llama/llama_index) | 53,417 | MIT | Data framework for RAG/agents; the largest set of connectors and index types. |
 | [langchain-ai/langchain](https://github.com/langchain-ai/langchain) | 151,375 | MIT | Broad ecosystem glue. Use targeted pieces; avoid unbounded abstractions. |
-| [infiniflow/ragflow](https://github.com/infiniflow/ragflow) | 97,234 | Apache-2.0 | End-to-end RAG engine with strong parsing (deep document understanding). |
+| [infiniflow/ragflow](https://github.com/infiniflow/ragflow) | 97,238 | Apache-2.0 | End-to-end RAG engine with strong parsing (deep document understanding). |
 | [HKUDS/LightRAG](https://github.com/HKUDS/LightRAG) | 41,390 | MIT | Simple, fast GraphRAG. Much cheaper than Microsoft's GraphRAG. |
 | [microsoft/graphrag](https://github.com/microsoft/graphrag) | 37,580 | MIT | Graph-based RAG; powerful, expensive to index. |
 | [getzep/graphiti](https://github.com/getzep/graphiti) | 34,065 | Apache-2.0 | Real-time temporally-aware knowledge graphs for agents. |
@@ -268,17 +271,17 @@ Over 200 open-source projects, organized by the [9 layers](README.md#the-map). S
 
 | Project | Stars | License | Notes |
 |---|---:|---|---|
-| [BerriAI/litellm](https://github.com/BerriAI/litellm) | 66,439 | NOASSERTION | The default AI gateway: 100+ providers, OpenAI-compatible, budgets, fallbacks, cost tracking. |
+| [BerriAI/litellm](https://github.com/BerriAI/litellm) | 66,440 | NOASSERTION | The default AI gateway: 100+ providers, OpenAI-compatible, budgets, fallbacks, cost tracking. |
 | [Portkey-AI/gateway](https://github.com/Portkey-AI/gateway) | 13,581 | MIT | Fast gateway with guardrails and routing. |
-| [langchain-ai/langgraph](https://github.com/langchain-ai/langgraph) | 47,042 | MIT | Durable, stateful agent graphs with checkpointing and human-in-the-loop. The production default. |
+| [langchain-ai/langgraph](https://github.com/langchain-ai/langgraph) | 47,044 | MIT | Durable, stateful agent graphs with checkpointing and human-in-the-loop. The production default. |
 | [crewAIInc/crewAI](https://github.com/crewAIInc/crewAI) | 62,420 | MIT | Role-based multi-agent teams. Fast to demo. |
 | [microsoft/agent-framework](https://github.com/microsoft/agent-framework) | 560 | MIT | Microsoft's production agent + multi-agent workflow framework (Python/.NET/Go); the successor to AutoGen, which was archived in Nov 2026. Pick it for Microsoft-stack orchestration. |
 | [agno-agi/agno](https://github.com/agno-agi/agno) | 43,659 | Apache-2.0 | Full platform for building/running/managing agents. |
 | [pydantic/pydantic-ai](https://github.com/pydantic/pydantic-ai) | 22,025 | MIT | Typed agents with validation-first design. |
 | [huggingface/smolagents](https://github.com/huggingface/smolagents) | 31,058 | Apache-2.0 | Minimal agents that write code as actions. |
 | [openai/openai-agents-python](https://github.com/openai/openai-agents-python) | 31,697 | MIT | Lightweight multi-agent workflows, provider-agnostic. |
-| [stanfordnlp/dspy](https://github.com/stanfordnlp/dspy) | 39,806 | MIT | Program,don't prompt. Optimize prompts/pipelines with data. |
-| [temporalio/temporal](https://github.com/temporalio/temporal) | 25,359 | MIT | Durable execution via a polling worker + external database. The most battle-tested answer for long-running agent workflows. |
+| [stanfordnlp/dspy](https://github.com/stanfordnlp/dspy) | 39,809 | MIT | Program,don't prompt. Optimize prompts/pipelines with data. |
+| [temporalio/temporal](https://github.com/temporalio/temporal) | 25,360 | MIT | Durable execution via a polling worker + external database. The most battle-tested answer for long-running agent workflows. |
 | [restatedev/restate](https://github.com/restatedev/restate) | 4,903 | NOASSERTION | Durable execution as a self-contained push-based runtime. Lower ops burden than Temporal when you do not want a separate DB cluster. |
 | [dbos-inc/dbos-transact-py](https://github.com/dbos-inc/dbos-transact-py) | 1,792 | MIT | Durable execution **embedded in your existing Postgres**. Pick it when you already have Postgres and want no new infrastructure. |
 | [inngest/inngest](https://github.com/inngest/inngest) | 6,173 | NOASSERTION | Event-driven durable workflows with good DX; strong for step-function-style agent pipelines. |
@@ -292,13 +295,13 @@ Over 200 open-source projects, organized by the [9 layers](README.md#the-map). S
 | [firecracker-microvm/firecracker](https://github.com/firecracker-microvm/firecracker) | 38,823 | Apache-2.0 | microVM monitor. The strong-isolation primitive: separate guest kernel, ~125 ms boot. |
 | [daytonaio/daytona](https://github.com/daytonaio/daytona) | 71,026 | NOASSERTION | **Archived (frozen mid-2026; core development moved private).** High star count is historical. Use E2B, microsandbox, or agent-sandbox instead. |
 | [superradcompany/microsandbox](https://github.com/superradcompany/microsandbox) | 9,664 | Apache-2.0 | Local-first microVM runtime for running untrusted agent code. |
-| [browser-use/browser-use](https://github.com/browser-use/browser-use) | 124,722 | MIT | Browser automation for agents. |
-| [firecrawl/firecrawl](https://github.com/firecrawl/firecrawl) | 226,441 | AGPL-3.0 | Web → LLM-ready markdown at scale. AGPL, so check your use. |
+| [browser-use/browser-use](https://github.com/browser-use/browser-use) | 124,723 | MIT | Browser automation for agents. |
+| [firecrawl/firecrawl](https://github.com/firecrawl/firecrawl) | 226,452 | AGPL-3.0 | Web → LLM-ready markdown at scale. AGPL, so check your use. |
 | [n8n-io/n8n](https://github.com/n8n-io/n8n) | 216,084 | NOASSERTION | Visual workflow automation with AI nodes. Fair-code, not OSI. |
-| [langgenius/dify](https://github.com/langgenius/dify) | 164,001 | Apache-2.0 | Agentic workflows + RAG in one self-hostable workspace. |
-| [langflow-ai/langflow](https://github.com/langflow-ai/langflow) | 157,605 | MIT | Visual builder for agents/flows. |
+| [langgenius/dify](https://github.com/langgenius/dify) | 164,004 | Apache-2.0 | Agentic workflows + RAG in one self-hostable workspace. |
+| [langflow-ai/langflow](https://github.com/langflow-ai/langflow) | 157,606 | MIT | Visual builder for agents/flows. |
 | [open-webui/open-webui](https://github.com/open-webui/open-webui) | 162,543 | NOASSERTION | Self-hosted ChatGPT-like UI; connects to Ollama/OpenAI. |
-| [lobehub/lobehub](https://github.com/lobehub/lobehub) | 87,022 | NOASSERTION | Polished multi-agent chat UI/workspace. |
+| [lobehub/lobehub](https://github.com/lobehub/lobehub) | 87,023 | NOASSERTION | Polished multi-agent chat UI/workspace. |
 
 ---
 
@@ -309,10 +312,10 @@ Over 200 open-source projects, organized by the [9 layers](README.md#the-map). S
 | Project | Stars | License | Notes |
 |---|---:|---|---|
 | [langfuse/langfuse](https://github.com/langfuse/langfuse) | 39,241 | NOASSERTION | Open-source LLM tracing, evals, prompts, datasets. The default. |
-| [Arize-ai/phoenix](https://github.com/Arize-ai/phoenix) | 12,893 | NOASSERTION | Tracing + evals, strong for RAG and drift analysis. |
+| [Arize-ai/phoenix](https://github.com/Arize-ai/phoenix) | 12,894 | NOASSERTION | Tracing + evals, strong for RAG and drift analysis. |
 | [comet-ml/opik](https://github.com/comet-ml/opik) | 23,744 | Apache-2.0 | Tracing + evals + guardrails from Comet. |
 | [traceloop/openllmetry](https://github.com/traceloop/openllmetry) | 7,606 | Apache-2.0 | OpenTelemetry instrumentation for LLM apps. Vendor-neutral tracing. |
-| [mlflow/mlflow](https://github.com/mlflow/mlflow) | 30,913 | Apache-2.0 | Experiment tracking, registry, and now GenAI tracing/eval. The safe default. |
+| [mlflow/mlflow](https://github.com/mlflow/mlflow) | 30,914 | Apache-2.0 | Experiment tracking, registry, and now GenAI tracing/eval. The safe default. |
 | [aimhubio/aim](https://github.com/aimhubio/aim) | 6,314 | Apache-2.0 | Fast, self-hosted experiment tracker with great UI. |
 | [clearml/clearml](https://github.com/clearml/clearml) | 6,999 | Apache-2.0 | Full MLOps suite: experiments, data, pipelines, serving. |
 | [EleutherAI/lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness) | 14,790 | MIT | The canonical few-shot LM eval harness. Reproducible numbers. |

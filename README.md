@@ -28,7 +28,7 @@ It gives you:
 1. **A map** of the whole stack, so you know what you don't know.
 2. **A 6-stage roadmap** (plus a half-step on RL post-training) with concrete exit criteria, so you always know your next step.
 3. **A curated stack** of 220+ open-source projects with live star counts and licenses, so you pick the boring, correct tool.
-4. **17 buildable projects** with acceptance criteria, because infra is learned with your hands.
+4. **20 buildable projects** with acceptance criteria, because infra is learned with your hands.
 5. **The math**: the back-of-envelope formulas that separate people who *configure* systems from people who *design* them.
 6. **A career layer**, because a skill you cannot demonstrate is a hobby: roles, interview loops, portfolio artifacts, and how to break in.
 
@@ -109,6 +109,12 @@ Start with [TRL](https://github.com/huggingface/trl) for a GRPO run on one GPU, 
 **"I want to build agents that don't fall over."**
 Start with [LangGraph](https://github.com/langchain-ai/langgraph) + [LiteLLM](https://github.com/BerriAI/litellm) + [Langfuse](https://github.com/langfuse/langfuse). Traces before frameworks.
 
+**"I want to build the data pipeline, not just train on someone else's shards."**
+Start with [Stage 4](ROADMAP.md#stage-4-platform-engineering) and [P18 · Raw Corpus → Training-Ready Shards](PROJECTS.md#p18--raw-corpus--training-ready-shards). Datasets are where training budgets are won or lost.
+
+**"I want to run models on laptops, Jetsons, or other constrained hardware."**
+Start with [P19 · Serve a Model on Constrained Hardware](PROJECTS.md#p19--serve-a-model-on-constrained-hardware) and the [local inference lab](PROJECTS.md#p4--local-inference-lab). Measure the thermal curve, not just the benchmark.
+
 **"I want the theory, not the tools."**
 Start with [RESOURCES.md](RESOURCES.md) papers list, [HARDWARE.md](HARDWARE.md), and Stanford CS336.
 
@@ -160,7 +166,7 @@ One pick per layer. Boring, maintained, and overwhelmingly the community default
 | [**ROADMAP.md**](ROADMAP.md) | The 6 stages: skills, labs, exit criteria, self-checks | You need to know your next step |
 | [**STACK.md**](STACK.md) | Over 200 projects across all 9 layers, with stars, license, and when to use each | You're choosing a tool |
 | [**HARDWARE.md**](HARDWARE.md) | Accelerators, interconnects, memory math, cluster design, $/token | You're sizing or buying |
-| [**PROJECTS.md**](PROJECTS.md) | 17 buildable projects with acceptance criteria | You learn by building |
+| [**PROJECTS.md**](PROJECTS.md) | 20 buildable projects with acceptance criteria | You learn by building |
 | [**CAREERS.md**](CAREERS.md) | Roles, interviews, portfolio artifacts, breaking in, contributing | You want the job, not just the skill |
 | [**RESOURCES.md**](RESOURCES.md) | Courses, books, papers, blogs, newsletters, benchmarks, communities | You want depth |
 | [**GLOSSARY.md**](GLOSSARY.md) | 200+ terms, defined in one line | A word is thrown at you in a meeting |

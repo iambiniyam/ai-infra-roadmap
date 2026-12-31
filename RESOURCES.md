@@ -45,6 +45,7 @@ Everything here is **free to access** unless explicitly marked *(paid)*. Ordered
 | [**The Datacenter as a Computer**](https://research.google/pubs/the-datacenter-as-a-computer-an-introduction-to-the-design-of-warehouse-scale-machines/) | Warehouse-scale thinking |
 | [**Google SRE Book**](https://sre.google/books/) | SLOs, error budgets, incidents |
 | [**ML Engineering Open Book**](https://github.com/stas00/ml-engineering) | Hardware, debugging, and SLURM: the practical companion to Stages 1-4 |
+| [**The Art of Debugging**](https://github.com/stas00/the-art-of-debugging) | Free open book on debugging method: systematic isolation, evidence, and not guessing |
 | [**AI Infra in Depth**](https://github.com/bojieli/ai-infra-book) (《深入理解 AI Infra》, Bojie Li) | **The closest thing to a textbook for this repo's math.** Derives LLM inference and training system design from hardware constraints, quantitatively. 12 chapters from model architecture through accelerators, kernels, supernodes, datacenter networking and edge-cloud. Ships a calculation CLI, worked case studies, and 100+ experiments with negative results kept honest. Chinese original with community English, Traditional Chinese, and Russian editions. Read it when [HARDWARE.md](HARDWARE.md) leaves you wanting the full derivation. |
 
 **Paid, and worth it**
@@ -181,6 +182,7 @@ Read in this order. You don't need every paper to start, but you should be able 
 | [SWE-bench](https://github.com/swe-bench/SWE-bench) | Real software tasks | Agentic coding capability |
 | [HELM](https://crfm.stanford.edu/helm/) | Holistic multi-metric eval | Avoid single-number thinking |
 | [MLPerf](https://mlcommons.org/benchmarks/) | Training & inference throughput | Compare hardware apples-to-apples |
+| [GPU MODE kernelbot](https://github.com/gpu-mode/kernelbot) | Kernel optimization leaderboard & competitions | Pressure-test your kernels against the field |
 | [InferenceMAX](https://inferencemax.ai/) | Production inference economics | Compare serving stacks and $/token |
 | [Chatbot Arena-style human evals](https://lmarena.ai/) | Subjective preference | Sanity-check eval suites |
 | [Terminal-Bench](https://github.com/harbor-framework/terminal-bench-1) | Agent terminal tasks | Evaluate agent scaffolds, not just models |

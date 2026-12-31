@@ -47,6 +47,18 @@ Then compare against the memory hierarchy. **If your plan needs more bandwidth t
 
 This is a trainable skill, and it is trained by being wrong repeatedly in private. See Lab 0 below.
 
+### Debug like a scientist
+
+Most of this job is figuring out why something that should be fast is slow, or why a run that should finish is hung. The method is the same every time:
+
+1. **Reproduce it small.** Get the shortest command and input that still fails.
+2. **Locate the layer.** CPU, memory, disk, network, kernel, scheduler, or model — use observations from this stage, not guesses.
+3. **Change one variable.** Record what each observation eliminates; if you changed two things, you learned nothing.
+4. **Write the falsifying test.** State what you expect to see if your hypothesis is right, then run it.
+5. **Bisect.** Disable halves of the pipeline, step ranges, or ranks, and keep a timeline of facts.
+
+When stuck, read [The Art of Debugging](https://github.com/stas00/the-art-of-debugging) or work through the runbooks in the [cluster-ops cheatsheet](cheatsheets/cluster-ops.md).
+
 ### Labs
 
 0. **Predict, then measure (do this one first).** Before running anything, write down five predictions with units: (a) the size of a 7B model in bf16, (b) peak tok/s decoding it on your GPU (bandwidth ÷ weight bytes), (c) your machine's memory bandwidth, (d) the time to read a 10 GB file from disk, (e) the time to send 1 GB over your network. Then measure all five. Score yourself: within 2x is competent, within 20% is good. **For every miss, name the term you forgot.** This single lab builds more intuition than any course, and it is the habit every later stage depends on.
@@ -110,7 +122,7 @@ This is a trainable skill, and it is trained by being wrong repeatedly in privat
 2. **Fine-tune a 7B with QLoRA.** Measure peak VRAM and time. Then try LoRA with a larger rank and compare quality on a held-out set.
 3. **Serve locally and measure.** Run a 7B at 4k, 16k, and 32k context in llama.cpp. Record tok/s and VRAM. Predict VRAM with the KV cache formula, then verify. Explain the gap.
 4. **Profile and fix.** Profile a training step with `nsys` + `torch.profiler`. Find the dominant kernel. Make the step measurably faster (dtype, fusion, `torch.compile`, or flash-attention) and write down the delta.
-5. **Quantize and evaluate.** Compare fp16 vs int8 vs Q4_K_M on (a) size, (b) tok/s, (c) quality via perplexity or an eval. Quantify the trade, don't vibe it.
+5. **Choose a quantization policy.** Given a hardware target and memory budget, choose a scheme (bf16/fp16, FP8, INT8, AWQ/GPTQ, NVFP4, Q4_K_M) and justify it from hardware support and whether the workload is memory- or compute-bound. Validate it on a held-out task eval against fp16, write the rollback threshold, and report the quality/latency trade. Then quantize the KV cache separately: K per-channel vs V per-token, with the same eval. Quantify the trade, don't vibe it.
 6. **Roof a model.** For your GPU, compute the roofline crossover point (ops/byte) and decide whether your workload is compute- or memory-bound. Defend it.
 
 ### The formula that matters most
@@ -285,10 +297,11 @@ Why it deserves its own stage: RL is no longer a fine-tuning footnote. It is whe
 
 1. **Measure the wire.** Run `nccl-tests` `all_reduce_perf` across 2 nodes. Compare IB vs Ethernet. Report bus bandwidth and the algorithmic crossover point.
 2. **Compose parallelism.** Train with TP=2 × PP=2 × DP=2 and with pure DP on the same total GPU count. Compare MFU. Explain the delta using the interconnect numbers from Lab 1.
-3. **Break it on purpose.** Run a multi-node job, kill a node mid-run, and resume from the last checkpoint. Write the failure story: detection time, data loss, recovery time.
+3. **Break it on purpose.** Run a multi-node job, kill a node mid-run, and resume from the last checkpoint. Use FSDP2 + `torch.distributed.checkpoint` (DTensor) so the checkpoint is reshardable, and add an async write that overlaps training. Write the failure story: detection time, data loss, recovery time, and checkpoint write time as a fraction of step time.
 4. **Go disaggregated.** Deploy prefill/decode separation (Dynamo or llm-d) with a long-prompt workload. Show the TTFT improvement vs a colocated deployment and the conditions where it *hurts*.
 5. **Serve MoE.** Run an MoE model with expert parallelism. Measure all-to-all time as a fraction of step time and tune batch size.
 6. **Health playbook.** Inject a bad GPU (or simulate with `CUDA_VISIBLE_DEVICES` + error injection). Detect it via DCGM/XID before it corrupts a run. Document the quarantine procedure.
+7. **Make a corpus trainable.** Take 10k raw documents, filter/dedup/tokenize them (see [P18](PROJECTS.md#p18--raw-corpus--training-ready-shards) or CS336 A4), and measure token yield and throughput. Train your tiny model briefly on filtered vs unfiltered data and report the loss delta; keep the funnel table.
 
 ### Free resources
 
@@ -302,6 +315,7 @@ Why it deserves its own stage: RL is no longer a fine-tuning footnote. It is whe
 | [NVIDIA Dynamo](https://github.com/ai-dynamo/dynamo) + [llm-d](https://github.com/llm-d/llm-d) | Production disaggregated serving |
 | [Slurm quickstart](https://slurm.schedmd.com/quickstart.html) | The HPC scheduler you'll meet at every lab |
 | [Kueue](https://kueue.sigs.k8s.io/) + [LeaderWorkerSet](https://github.com/kubernetes-sigs/lws) | K8s-native multi-node ML |
+| [MetaRoCE: RDMA transport for AI-scale Ethernet](https://engineering.fb.com/2026/08/24/networking/metaroce/) | The 2026 lossy-fabric shift: out-of-order delivery and receiver-driven congestion control; read alongside the IB docs |
 
 ### Exit criteria
 
@@ -310,6 +324,7 @@ Why it deserves its own stage: RL is no longer a fine-tuning footnote. It is whe
 - You can take an NCCL timeout and find the slow rank and the layer where it stalled.
 - You explain why MoE changes network requirements and which topology you'd want.
 - You can show a checkpoint/resume with a documented RTO and RPO.
+- You checkpoint with FSDP2/DTensor and `torch.distributed.checkpoint`, and report async checkpoint overlap as a fraction of step time.
 
 **Common trap:** assuming "more parallelism = faster." Every added axis adds communication. The skill is finding the minimum parallelism that fits.
 
@@ -329,7 +344,7 @@ At this stage the bottleneck stops being technical and becomes organizational: f
 - [ ] **Compute supply:** reserved vs on-demand vs spot, autoscaling (Karpenter), gang scheduling for training, and capacity planning with headroom math
 - [ ] **Storage architecture:** object store + parallel FS + caching tiers, the many-small-files problem, and checkpoint-write bandwidth
 - [ ] **Data platform:** lakehouse formats (Iceberg/Delta/Lance/Hudi), batch vs streaming, feature stores, labeling workflows, dataset versioning and lineage
-- [ ] **MLOps lifecycle:** experiment tracking → registry → lineage → reproducible pipelines → rollout/rollback, with CI/CD for models
+- [ ] **MLOps → LLMOps lifecycle:** experiment tracking → registry → lineage → reproducible pipelines → prompt/version management → routing/cascade with a measured cost-quality frontier → rollout/rollback, with CI/CD for models, eval gates, per-tenant cost attribution, and a feedback-capture loop
 - [ ] **Observability:** metrics (DCGM/Prometheus/Grafana), distributed traces (OTel → Langfuse/Phoenix), logs, and AI-specific SLOs
 - [ ] **FinOps:** $/GPU-hour, utilization vs allocation, idle waste, right-sizing, cost per 1M tokens, chargeback/showback
 - [ ] **Security & governance:** model supply chain (safetensors over pickle, scanning, Sigstore/SBOM), secrets, network policy, tenant isolation, egress control, audit, and the OWASP LLM Top 10 (2026 reordering: **Excessive Agency moved up to LLM03**; System Prompt Leakage became Hidden Context Exposure)
@@ -345,6 +360,7 @@ At this stage the bottleneck stops being technical and becomes organizational: f
 5. **Prove isolation — and find its limits.** Demonstrate a runaway tenant cannot starve a neighbor (quotas + gang scheduling + preemption). Then attack your own boundary: show what a co-tenant *can* still learn (timing, cache residency, launch patterns). Write the honest residual-risk statement.
 6. **Write the SLOs.** Define SLIs/SLOs/error budgets and a capacity plan. Simulate a 30% capacity loss and show what breaks.
 7. **Red-team the supply chain.** Take an untrusted model artifact and a malicious one; show that your loading path (`torch.load` with `weights_only=False`, or a pickled checkpoint) executes code, then switch to safetensors and add scanning + provenance verification to the pipeline.
+8. **Run an incident.** Pick two failure scenarios (straggler rank, bad deploy, storage saturation), write runbooks mapped to SLOs, execute one as a game day with a timestamped timeline, and publish a blameless postmortem with owners and due dates. The runbook and postmortem are the artifacts; the fix is secondary.
 
 ### Free resources
 
@@ -391,7 +407,7 @@ At this stage the bottleneck stops being technical and becomes organizational: f
 
 ### Labs
 
-1. **Write a kernel.** Implement a Triton kernel that beats the PyTorch baseline for a real op in your workload. Report the speedup and where it sits on the roofline.
+1. **Climb the kernel ladder.** Use [P16](PROJECTS.md#p16--kernel-ladder-naive--triton): naive → tiled/shared-memory → tensor-core → Triton, each rung correct and profiled. Beat the PyTorch baseline for a real op and place it on the roofline.
 2. **Reproduce a paper.** Pick a quant/attention/scheduling paper and reproduce its headline result end-to-end. Publish the delta and what didn't replicate.
 3. **2x the economics.** Cut $/1M tokens by 2x at a fixed SLO without changing hardware. Write the design doc and the rollback plan.
 4. **Red-team your own endpoint.** Run `garak` + `promptfoo` against a deployed service. Fix the top 3 findings and re-test.
@@ -405,6 +421,7 @@ At this stage the bottleneck stops being technical and becomes organizational: f
 | [Triton tutorials](https://triton-lang.org/main/getting-started/tutorials/) | Learn kernels for real |
 | [How to Scale Your Model (Google)](https://jax-ml.github.io/scaling-book/) | Roofline-to-cluster scaling, free |
 | [MLSys / OSDI / NSDI / SOSP / SC proceedings](https://www.mlsys.org/) | Where the next 5 years are published |
+| [GPU MODE kernelbot](https://github.com/gpu-mode/kernelbot) | Leaderboard and competitions to pressure-test your kernels |
 | [MLPerf & InferenceMAX results](https://mlcommons.org/benchmarks/) | The benchmark methodology standard |
 | [SemiAnalysis](https://semianalysis.com/) + [GPU MODE](https://github.com/gpu-mode/lectures) | Hardware reality and kernel craft |
 | [Efficient Deep Learning Systems (Yandex)](https://github.com/mryab/efficient-dl-systems) | Free course, systems-level |
@@ -425,6 +442,7 @@ These are not a stage. They're multipliers that start at Stage 2 and never stop.
 | Skill | What "good" looks like | Start learning |
 |---|---|---|
 | **Measurement** | Every claim has a number, a config, and a date | Stage 1 |
+| **Debugging** | You bisect to the failing layer and can name the observation that ruled out each alternative | Stage 0 |
 | **Cost modeling** | You can price a workload before you build it | Stage 2 |
 | **Reliability** | You design for failure, not around it | Stage 3 |
 | **Throughput accounting** | You can name where every millisecond of a step goes and defend the split | Stage 2.5 |
