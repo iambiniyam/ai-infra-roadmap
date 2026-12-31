@@ -40,7 +40,7 @@ The single most common screen, because it reveals whether you think in bytes and
 - At what batch size does this workload become compute-bound instead of bandwidth-bound?
 - Estimate the $/1M tokens for serving this model on this hardware.
 
-**Strong answers** state assumptions explicitly, use the formulas in [HARDWARE.md](HARDWARE.md), get an order of magnitude, then **sanit-check it** ("a 70B in bf16 is 140 GB, so it cannot fit on one 80 GB card — that already decides the topology"). Getting a factor of 2 wrong is fine; failing to notice an impossible answer is not.
+**Strong answers** state assumptions explicitly, use the formulas in [HARDWARE.md](HARDWARE.md), get an order of magnitude, then **sanity-check it** ("a 70B in bf16 is 140 GB, so it cannot fit on one 80 GB card — that already decides the topology"). Getting a factor of 2 wrong is fine; failing to notice an impossible answer is not.
 
 ### Family 2 — Systems design
 
@@ -115,7 +115,7 @@ Hiring managers cannot evaluate skills from a resume. They evaluate **evidence**
 - **Claims you cannot defend.** Any number you put in public is a number you will be asked to reproduce. Over-claiming is worse than a modest, solid result — and it is the most common failure mode.
 - **Private work described but not shown.** Describe the *method and reasoning* (sanitized) rather than the confidential result.
 
-**The evidence discipline that prevents over-claiming.** Tag your own work honestly:
+**The evidence discipline that prevents over-claiming.** For project-level proof, use the [E0–E5 tiers](PROJECTS.md#evidence-tiers-what-you-may-claim); for individual claims, tag yourself honestly:
 
 | Tier | What it means | Example phrasing |
 |---|---|---|

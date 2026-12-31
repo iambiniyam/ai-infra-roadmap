@@ -1,6 +1,6 @@
 # Projects
 
-Seventeen buildable projects, ordered by difficulty. Each one maps to a stage in [ROADMAP.md](ROADMAP.md) and ends with **acceptance criteria**: if you can't check every box, the project isn't done.
+Twenty buildable projects, ordered by difficulty. Each one maps to a stage in [ROADMAP.md](ROADMAP.md) and ends with **acceptance criteria**: if you can't check every box, the project isn't done.
 
 > **Rules of the game:** every project ends in a *number* and a *public artifact* (repo, README, plot, or blog post). Numbers because infra is empirical. Public because that's what actually gets you hired.
 
@@ -362,7 +362,8 @@ Deliverables:
 Deliverables:
 
 - $/GPU-hour by team, $/1M tokens per endpoint, utilization vs allocation, and idle cost.
-- One decision you made because of the dashboard (right-size, kill, migrate to spot, etc.).
+- A break-even model: cost vs sustained utilization for on-demand, reserved, and spot, including the utilization where reserved beats on-demand and the interruption rate where spot stops winning.
+- One decision you made because of the dashboard (right-size, kill, migrate to spot, reserve, etc.).
 - Before/after cost for that decision.
 
 **Acceptance criteria**
@@ -370,6 +371,7 @@ Deliverables:
 - [ ] Numbers are reconciled with the actual cloud bill or internal chargeback.
 - [ ] At least one decision changed.
 - [ ] You documented the assumptions and their sensitivity.
+- [ ] The break-even chart shows the crossover points and the algebra behind them.
 
 **Proves:** you can talk to finance without flinching.
 
@@ -386,12 +388,14 @@ Deliverables:
 - CI pipeline: eval suite ([lighteval](https://github.com/huggingface/lighteval)/[DeepEval](https://github.com/confident-ai/deepeval)/[Ragas](https://github.com/vibrantlabsai/ragas)) + red-team pass ([garak](https://github.com/NVIDIA/garak), [promptfoo](https://github.com/promptfoo/promptfoo)).
 - A threshold that blocks a bad model, demonstrated.
 - A regression alert wired to your tracker.
+- A mapping from your red-team findings to the OWASP LLM Top 10 (2026) and the agentic-applications list.
 
 **Acceptance criteria**
 
 - [ ] The gate blocked at least one model that looked fine by eyeball.
 - [ ] Every eval has a fixed dataset version.
 - [ ] Results are stored and diffable across model versions.
+- [ ] Each eval states its sample size, confidence interval, and contamination check ([eval-math cheatsheet](cheatsheets/eval-math.md)).
 
 **Proves:** you can ship AI without shipping regressions.
 
@@ -399,23 +403,30 @@ Deliverables:
 
 ## Stage 5 · Frontier
 
-### P16 · Write a Triton Kernel
+### P16 · Kernel Ladder: Naive → Triton
 
 **Skills:** Stage 5
 
-**Beat the PyTorch baseline on a real op in your workload.**
+**Climb a kernel ladder on one real op and beat the library baseline — with the evidence to defend it.**
+
+Pick one op (GEMM, softmax, attention, RMSNorm, or a fused MLP epilogue). Start simple, then optimize one rung at a time, keeping every rung correct against a reference.
 
 Deliverables:
 
-- Kernel implementation with correctness tests vs a reference.
-- Speedup and a roofline placement.
-- A write-up of the optimization journey (tiling, masking, vectorization).
+- **Rung 1:** naive correct kernel (CUDA or Triton).
+- **Rung 2:** coalesced / shared-memory (or tiled) version.
+- **Rung 3:** double-buffered or tensor-core version (WMMA / `tl.dot` with layout care).
+- **Rung 4:** Triton (or CUDA) version tuned for your target shapes.
+- Per-rung evidence: `ncu`/`nsys` metrics (achieved bandwidth, occupancy, register spills, top stall), correctness tests vs a reference, and speed vs the library baseline (cuBLAS / SDPA / PyTorch) at stated shapes and dtypes.
+- A roofline placement for the final kernel and a short write-up of what moved each rung.
 
 **Acceptance criteria**
 
-- [ ] Numerically correct within tolerance across shapes and dtypes.
-- [ ] Faster than the baseline on the shapes you care about (with a chart).
-- [ ] You can explain the kernel's bottleneck without the profiler.
+- [ ] Every rung is numerically correct within tolerance across the stated shapes and dtypes.
+- [ ] Rung 4 beats the PyTorch baseline on the shapes you care about (with a chart), or you show the library is already at the roofline and quantify the gap.
+- [ ] You report raw profiler evidence, not just the speedup.
+- [ ] You can explain the final bottleneck without the profiler.
+- [ ] You state the evidence tier (see [E0–E5](#evidence-tiers-what-you-may-claim)) and the exact GPU/commit/config.
 
 **Proves:** you can go below the framework.
 
@@ -442,6 +453,92 @@ Deliverables:
 - [ ] You identify at least one assumption in the paper that your environment violated.
 
 **Proves:** you can stand on the frontier instead of following it.
+
+---
+
+## Optional specialization tracks
+
+Three projects for the gaps a single stage does not cover: the data plane, constrained hardware, and the RL infra seam. Pick the one nearest your target role; do not do all three instead of going deep on one.
+
+### P18 · Raw Corpus → Training-Ready Shards
+
+**Skills:** Stage 3 (scales down to Stage 1)
+
+**Turn a raw web corpus into tokenized, deduplicated, documented training shards — and show what the pipeline changed.**
+
+Use a bounded slice of Common Crawl or a FineWeb raw extract. Reference implementations: CS336 Assignment 4, [datatrove](https://github.com/huggingface/datatrove), [NeMo Curator](https://github.com/NVIDIA-NeMo/Curator), or [text-dedup](https://github.com/ChenghaoMou/text-dedup).
+
+Deliverables:
+
+- Pipeline: extraction/boilerplate removal → language and quality filters → exact + MinHash/LSH near-dedup → PII/safety filtering → tokenize → shard (WebDataset, Mosaic Streaming, or Parquet/Lance).
+- A funnel table: documents, tokens, and bytes in/out at every stage; wall-clock throughput (MB/s, docs/s) at 1 vs N workers; core-hours and $/TB processed.
+- A dedup audit on a hand-checked sample: examples removed, estimated false positives/negatives, and the threshold you chose.
+- A training delta: train the P2 model on filtered vs unfiltered data at equal token budget, and report held-out loss/perplexity with uncertainty. If you skip training, say so and state the quality effect as untested.
+- A data card: source URLs, licenses, collection dates, known contamination, and what you deliberately did not filter.
+
+**Acceptance criteria**
+
+- [ ] A fixed seed reproduces the funnel counts and shard hashes.
+- [ ] Throughput and scaling (1 vs N workers) are measured, not estimated.
+- [ ] Dedup quality is estimated on ≥100 sampled pairs or documents.
+- [ ] You report a quality delta at equal tokens, or explicitly declare the tier as E2/E3 and leave quality untested.
+- [ ] You compute $/TB and project the cost to 1T tokens with stated assumptions.
+
+**Proves:** you can build the data plane, not just call a data loader.
+
+---
+
+### P19 · Serve a Model on Constrained Hardware
+
+**Skills:** Stage 1-2 (optional edge/on-device track)
+
+**Serve a 7B-class model on a 24 GB GPU or a Jetson-class device to a stated SLO — and measure the thermal curve.**
+
+Reference recipes: [NVIDIA/skills](https://github.com/NVIDIA/skills) (Jetson `edge-llm-serve`), llama.cpp, or MLX/ExecuTorch for other targets.
+
+Deliverables:
+
+- A memory budget written *before* running: weights + KV cache + activations + runtime overhead, predicted within 15% of measured peak.
+- A quant choice justified by the target's supported formats and the memory budget (e.g. Q4_K_M/W4A16/AWQ/GPTQ on one target, NVFP4 on Blackwell/Thor), validated on a held-out eval vs the fp16 baseline + a rollback threshold.
+- Latency/throughput curves at concurrency 1 and N, plus a 10-minute sustained-load run reporting tok/s, temperature, clocks, and power over time.
+- The exact config (power mode, memory fraction/utilization, context length, batch) and a "what I'd do with 4× the hardware" memo.
+
+**Acceptance criteria**
+
+- [ ] Peak VRAM prediction error is under 15%.
+- [ ] No OOM across the stated context range; the throughput cliff is plotted.
+- [ ] Quantization quality delta is measured, not assumed.
+- [ ] The sustained run shows the thermal/throttle curve and identifies the cause.
+- [ ] A stranger can reproduce the run on the same target from your README.
+
+**Proves:** you can serve under real constraints and measure what datacenter benchmarks hide.
+
+---
+
+### P20 · RL Post-Training Where Infra Is the Bottleneck
+
+**Skills:** Stage 2.5-3
+
+**Run a small GRPO/DAPO job and optimize the rollout/trainer seam — not the learning algorithm.**
+
+Use [verl](https://github.com/verl-project/verl) or [TRL](https://github.com/huggingface/trl) on 1-8 GPUs with a 1.5B-7B model and a verifiable task (math, code, or a tool environment).
+
+Deliverables:
+
+- A baseline with `T_gen` / `T_train` / `T_sync` breakdown, GPU utilization per phase, rollout length histogram (P50/P95/P99), and batch occupancy over a round.
+- One infrastructure change (async rollout, delta/fused weight sync, length bucketing/dynamic sampling, colocated vs disaggregated, or preemption-safe rollout) measured on throughput **and** final reward.
+- A staleness accounting: policy lag in steps/versions and how you bounded it.
+- Cost per run and per accepted reward/token; verifier/sandbox time included.
+
+**Acceptance criteria**
+
+- [ ] The baseline breakdown was reproduced twice; the noise floor is reported.
+- [ ] The change improves throughput without an unexplained reward regression, or you document why it did not.
+- [ ] Weight-sync bytes and time per iteration are measured.
+- [ ] Verifier/environment latency is measured and included in the time budget.
+- [ ] The write-up names what did not move and why.
+
+**Proves:** you can treat RL post-training as a systems problem.
 
 ---
 
@@ -476,4 +573,4 @@ What I'd do with 10x the budget.
 
 ---
 
-**Suggested order for a portfolio:** P1 → P2 → P4 → P5 → P6 → P7 → P10 → P13 → P15. That sequence touches all nine layers and produces artifacts a hiring manager can evaluate in five minutes.
+**Suggested order for a portfolio:** P1 → P2 → P4 → P5 → P6 → P7 → P10 → P13 → P15. That sequence touches all nine layers and produces artifacts a hiring manager can evaluate in five minutes. If you are targeting a data, edge, or RL-infra role, swap one middle project for P18, P19, or P20 — don't bolt it onto the end.

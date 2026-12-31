@@ -161,6 +161,25 @@ Detection is **relative, never absolute**:
 3. If bad: cordon the node, record the serial, open an RMA, document in the fleet log.
 4. Add the failure mode to the runbook. Repeat failures on the same model/rack are a pattern, not a coincidence.
 
+### XID quick reference
+
+XIDs are driver event codes, not verdicts. Triage hints below are summarized from NVIDIA's [XID catalog](https://docs.nvidia.com/deploy/xid-errors/index.html); actions vary by GPU generation, so check the catalog for the exact device before draining a node.
+
+| XID | Typical meaning | First move |
+|---:|---|---|
+| 13 | Graphics engine exception (often out-of-bounds or illegal instruction) | Restart app; inspect app code — usually software |
+| 31 | GPU memory page fault (MMU) | Restart app; rule out an app memory bug; escalate if it recurs on known-good code |
+| 43 | GPU stopped processing / channel error | Restart app; GPU is normally healthy, fault is usually software-induced |
+| 48 | Uncorrectable ECC (double-bit) error | Follow the DBE workflow: reset GPU, inspect ECC/row-remap counters; RMA if persistent |
+| 63 | DRAM row-remapping event | Schedule a deferred GPU reset |
+| 64 | DRAM row-remapping failure | Reset GPU and contact support; RMA candidate |
+| 74 | NVLink error | Check the link/NVSwitch and topology; reset GPU; recurring errors mean hardware |
+| 79 | GPU has fallen off the PCIe bus | Drain node and contact support; check PCIe seating/power |
+| 94 | Contained error | Restart the affected app; other applications are unaffected |
+| 95 | Uncontained error | Reset the GPU; multiple applications are affected |
+| 119 | GSP RPC timeout | Reset GPU; report if it recurs |
+| 154 | GPU recovery action changed (summary) | Read with the originating XID: it names the required recovery (app restart, GPU reset, or node reboot) |
+
 ---
 
 ## 7. The cost view you should always have open
